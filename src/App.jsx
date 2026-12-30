@@ -27,6 +27,19 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const THEMES = [
+    { id: 'midnight', name: 'Midnight', swatch: 'linear-gradient(135deg,#7c5cff,#00e0b8)' },
+    { id: 'ocean', name: 'Ocean', swatch: 'linear-gradient(135deg,#0077ff,#00d4ff)' },
+    { id: 'sunset', name: 'Sunset', swatch: 'linear-gradient(135deg,#ff5c8a,#ffb347)' },
+    { id: 'forest', name: 'Forest', swatch: 'linear-gradient(135deg,#00b894,#a3e635)' },
+    { id: 'light', name: 'Light', swatch: 'linear-gradient(135deg,#ffffff,#c7d2fe)' },
+  ];
+  // Load saved theme preference (falls back to Midnight)
+  const [theme, setTheme] = useState(() => localStorage.getItem('kaasu-theme') || 'midnight');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('kaasu-theme', theme); // save preference for next visit
+  }, [theme]);
   const chatInputRef = useRef(null);
   const messagesEndRef = useRef(null);
   const messagesBoxRef = useRef(null);
@@ -127,8 +140,14 @@ export default function App() {
     <div className="wrap">
       <div className="orb o1" /><div className="orb o2" /><div className="orb o3" />
       <header className="top">
-        <div className="logo">Finance<span>Flow</span></div>
-        <div className="tag">your money, beautifully in motion</div>
+        <div className="logo">🪙Me & My$<span></span></div>
+        <div className="themePicker" title="Choose theme">
+          {THEMES.map(t => (
+            <button key={t.id} title={t.name} aria-label={t.name + ' theme'}
+              className={'swatch' + (theme === t.id ? ' active' : '')}
+              style={{ background: t.swatch }} onClick={() => setTheme(t.id)} />
+          ))}
+        </div>
       </header>
 
       <section className="hero reveal" ref={heroRef} onMouseMove={tilt} onMouseLeave={() => heroRef.current.style.transform = ''}>
@@ -258,7 +277,7 @@ export default function App() {
       {chatOpen && (
         <div className="floatChat glass" style={{position:'fixed',right:22,bottom:96,width:'min(380px,calc(100vw - 32px))',height:'min(540px,calc(100vh - 130px))',zIndex:1000,borderRadius:24,padding:16,display:'flex',flexDirection:'column',background:'rgba(18,22,42,.92)',border:'1px solid rgba(255,255,255,.22)',boxShadow:'0 24px 60px rgba(0,0,0,.55)',backdropFilter:'blur(16px)'}}>
           <div className="floatHead">
-            <strong>🤖 Finance Agent</strong>
+            <strong>🤖 Kaasu Agent</strong>
             <div className="rowBtns">
               <button title="New chat" onClick={newChat}>+</button>
               <button title="Minimize" onClick={() => setChatOpen(false)}>—</button>
@@ -271,15 +290,15 @@ export default function App() {
           </div>
           <div className="chatBar">
             <input ref={chatInputRef} value={chatInput} onChange={e => setChatInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && sendChat()} placeholder="Ask your finance agent…" disabled={busy} />
+              onKeyDown={e => e.key === 'Enter' && sendChat()} placeholder="Ask Kaasu about your money…" disabled={busy} />
             <button className="primary" onClick={sendChat} disabled={busy}>{busy ? '…' : 'Send'}</button>
           </div>
         </div>
       )}
-      <button className="floatBtn" title="Finance Agent" style={{position:'fixed',right:22,bottom:22,width:62,height:62,borderRadius:'50%',fontSize:28,zIndex:1000,background:'linear-gradient(135deg,#7c5cff,#00b894)',color:'#fff',border:'1px solid rgba(255,255,255,.4)',boxShadow:'0 18px 40px rgba(0,0,0,.5)',cursor:'pointer'}} onClick={() => { setChatOpen(o => !o); setTimeout(() => chatInputRef.current?.focus(), 50); }}>
+      <button className="floatBtn" title="Kaasu Agent" style={{position:'fixed',right:22,bottom:22,width:62,height:62,borderRadius:'50%',fontSize:28,zIndex:1000,background:'linear-gradient(135deg,#7c5cff,#00b894)',color:'#fff',border:'1px solid rgba(255,255,255,.4)',boxShadow:'0 18px 40px rgba(0,0,0,.5)',cursor:'pointer'}} onClick={() => { setChatOpen(o => !o); setTimeout(() => chatInputRef.current?.focus(), 50); }}>
         {chatOpen ? '—' : '🤖'}
       </button>
-      <footer className="foot">FinanceFlow · React + ASP.NET Core + Ollama · data saved in backend/data/*.json</footer>
+      <footer className="foot">Kaasu (காசு) · React + ASP.NET Core + Ollama · data saved in backend/data/*.json</footer>
     </div>
   );
 }
